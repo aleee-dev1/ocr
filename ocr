@@ -1,0 +1,24 @@
+#!/bin/bash
+
+if [[ "$1" == "-p" ]]; then
+    IMAGE="$2"
+    PRINT=1
+elif [[ -n "$1" ]]; then
+    IMAGE="$1"
+else
+    IMAGE=$(find ~/Pictures/Screenshots -type f \
+        \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) \
+        -printf '%T@ %p\n' 2>/dev/null |
+        sort -n | tail -1 | cut -d' ' -f2-)
+fi
+
+[[ -z "$IMAGE" || ! -f "$IMAGE" ]] && exit 1
+
+TEXT=$(tesseract "$IMAGE" stdout 2>/dev/null)
+
+if [[ "$PRINT" == 1 ]]; then
+    printf '%s\n' "$TEXT"
+else
+    printf '%s' "$TEXT" | wl-copy
+    notify-send -a "Nighfury" "Screenshot OCR Copied!" "$TEXT"
+fi
